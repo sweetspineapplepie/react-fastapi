@@ -1,0 +1,46 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "sweetspineapplepie", email = "sweetspineapplepie@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.165.0",
+    "fastembed>=0.9.1",
+    "httpx>=0.29.0",
+    "langchain>=1.5.2",
+    "langchain-groq>=1.2.1",
+    "langchain-tavily>=0.2.18",
+    "langchain-text-splitters>=1.2.0",
+    "langgraph-checkpoint-postgres>=3.2.1",
+    "pgvector>=0.5.1",
+    "psycopg-pool>=3.3.3",
+    "psycopg2-binary>=2.9.13",
+    "psycopg[binary,pool]>=3.3.9",
+    "pydantic>=2.14.3",
+    "pydantic-settings>=2.16.3",
+    "pypdf>=7.2.0",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.34",
+    "slowapi>=0.1.10",
+    "sqlalchemy>=2.1.9",
+    "uvicorn>=0.54.0",
+]
+
+[project.scripts]
+backend = "backend:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.5",
+]
