@@ -31,7 +31,7 @@ class Settings(BaseSettings):
 
     # Cookie sesi anonim
     COOKIE_NAME: str = "chat_sid"
-    COOKIE_MAX_AGE_DAYS: int = 30
+    COOKIE_MAX_AGE_DAYS: int = 3
     COOKIE_SECURE: bool = False  # True di production (https)
     COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"  # "none" bila beda domain
 
@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     DAILY_GLOBAL_LIMIT: int = 2000
     RATE_LIMIT_MESSAGES: str = "10/minute"
     RATE_LIMIT_NEW_SESSION: str = "10/hour"
-    SESSION_TTL_DAYS: int = 30
+    SESSION_TTL_DAYS: int = 3
 
     # Opsional
     TURNSTILE_SECRET: str = ""  # kosong = captcha dimatikan

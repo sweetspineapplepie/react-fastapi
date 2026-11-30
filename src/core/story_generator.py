@@ -4,6 +4,7 @@ from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
 from sqlalchemy.orm import Session
+from src.core.config import settings
 from src.core.models import StoryLLMResponse, StoryNodeLLM
 from src.core.prompts import STORY_PROMPT
 from src.models.story import Story, StoryNode
@@ -12,7 +13,11 @@ from src.models.story import Story, StoryNode
 class StoryGenerator:
     @classmethod
     def _get_llm(cls):
-        return ChatGroq(model="openai/gpt-oss-120b", temperature=1.5)
+        return ChatGroq(
+            api_key=settings.GROQ_API_KEY,
+            model=settings.BOT_MODEL,
+            temperature=settings.BOT_TEMPERATURE,
+        )
 
     @classmethod
     def generator_story(
@@ -26,18 +31,11 @@ class StoryGenerator:
                 ("human", f"create the story with this theme: {theme}"),
             ]
         ).partial(format_instructions=story_parser.get_format_instructions())
-        raw_response = llm.invoke(prompt.invoke({}))
-        response_text: str = str(raw_response)
-        if hasattr(raw_response, "content"):
-            content = raw_response.content
-            if isinstance(content, str):
-                response_text = content
-            elif isinstance(content, list):
-                response_text = "".join(
-                    block.get("text", "") if isinstance(block, dict) else str(block)
-                    for block in content
-                )
-        story_structure = story_parser.parse(response_text)
+        story_chain = (prompt | llm | story_parser).with_retry(
+            stop_after_attempt=2,
+            wait_exponential_jitter=False,
+        )
+        story_structure = story_chain.invoke({})
         story_db = Story(title=story_structure.title, session_id=session_id)
         db.add(story_db)
         db.flush()
@@ -64,12 +62,9 @@ class StoryGenerator:
         if not node.is_ending and node_data.options:
             options_list = []
             for option_data in node_data.options:
-                next_node = option_data.nextNode
-
-                if isinstance(next_node, dict):
-                    next_node = StoryNodeLLM.model_validate(next_node)
-
-                child_node = cls._process_story_node(db, story_id, next_node, False)
+                child_node = cls._process_story_node(
+                    db, story_id, option_data.nextNode, False
+                )
                 options_list.append(
                     {"text": option_data.text, "node_id": str(child_node.id)}
                 )
