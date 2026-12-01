@@ -1,4 +1,6 @@
 from contextlib import asynccontextmanager
+import asyncio
+import logging
 
 import src.models.document  # noqa: F401  (daftarkan model sebelum create_all)
 from fastapi import FastAPI
@@ -11,9 +13,26 @@ from src.core.config import settings
 from src.core.embedding_service import embedding_service
 from src.core.ingest_service import fail_interrupted
 from src.core.limiter import limiter
-from src.db.database import Base, engine
+from src.db.database import Base, SessionLocal, engine
 from src.routers import chat, job, story
 from src.routers.documents import router as documents_router
+
+logger = logging.getLogger(__name__)
+
+
+async def _expire_old_chat_sessions() -> None:
+    while True:
+        try:
+            def cleanup() -> int:
+                with SessionLocal() as db:
+                    return chat.cleanup_expired_data(db)
+
+            deleted = await asyncio.to_thread(cleanup)
+            if deleted:
+                logger.info("Deleted %s expired chat sessions", deleted)
+        except Exception:
+            logger.exception("Could not clean up expired chat sessions")
+        await asyncio.sleep(300)
 
 
 @asynccontextmanager
@@ -21,10 +40,26 @@ async def lifespan(app: FastAPI):
     with engine.begin() as conn:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        conn.execute(
+            text("ALTER TABLE chat_sessions ADD COLUMN IF NOT EXISTS owner_id UUID")
+        )
+        conn.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_chat_sessions_owner_id "
+                "ON chat_sessions (owner_id)"
+            )
+        )
     fail_interrupted()
     embedding_service.warmup()
     agent_service.start()
+    cleanup_task = asyncio.create_task(_expire_old_chat_sessions())
     yield
+    cleanup_task.cancel()
+    try:
+        await cleanup_task
+    except asyncio.CancelledError:
+        pass
     agent_service.stop()
 
 app = FastAPI(

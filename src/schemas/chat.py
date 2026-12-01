@@ -15,6 +15,14 @@ class ChatSessionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class ChatSessionListItem(ChatSessionResponse):
+    is_active: bool
+
+
+class CreateChatSessionRequest(BaseModel):
+    title: str = Field(default="New chat", min_length=1, max_length=120)
+
+
 class ChatMessageResponse(BaseModel):
     id: int
     role: Literal["user", "assistant"]

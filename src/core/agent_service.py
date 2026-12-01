@@ -7,25 +7,16 @@ from langchain.agents import create_agent
 from langchain.agents.middleware import SummarizationMiddleware
 from langchain_core.messages import HumanMessage, RemoveMessage
 from langchain_core.runnables import RunnableConfig
-from langchain_core.tools import tool
 from langchain_groq import ChatGroq
 from langchain_tavily import TavilySearch
 from langgraph.checkpoint.postgres import PostgresSaver
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
-from pydantic import BaseModel, Field
 from src.core.config import settings
 
 
 class SessionBusyError(Exception):
     """Sesi ini masih memproses pesan sebelumnya."""
-
-
-class User(BaseModel):
-    name: str | None = Field(default=None, description="The name of the user")
-    age: int | None = Field(default=None, description="Age, null if not stated")
-    companies: list[str] = Field(default_factory=list)
-    net_worth: str | None = Field(default=None, description="Null if not stated")
 
 
 def _to_text(content: object) -> str:
@@ -71,22 +62,10 @@ class AgentService:
             max_results=3,
             tavily_api_key=settings.TAVILY_API_KEY,  # type: ignore[arg-type]
         )
-        structured_llm = client.with_structured_output(User, method="json_schema")
-
-        @tool
-        def get_user_profile(name: str) -> dict:
-            """Get the structured profile (name, age, companies, net worth) of a
-            well-known public figure. For any other question use the search tool."""
-            results = search_tool.invoke({"query": f"{name} age companies net worth"})
-            profile = structured_llm.invoke(
-                f"Extract the profile of {name} from the search results below. "
-                f"Use null when a value is not stated; do not guess.\n\n{results}"
-            )
-            return User.model_validate(profile).model_dump()
 
         self._agent = create_agent(
             model=client,
-            tools=[search_tool, get_user_profile],
+            tools=[search_tool],
             system_prompt=settings.BOT_SYSTEM_PROMPT,
             checkpointer=self._checkpointer,
             middleware=[

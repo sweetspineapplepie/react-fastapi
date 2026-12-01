@@ -25,13 +25,13 @@ class Settings(BaseSettings):
     BOT_MAX_TOKENS: int = 1024
     BOT_RECURSION_LIMIT: int = 10
     BOT_SYSTEM_PROMPT: str = (
-        "You are a helpful assistant. Use provider tools whenever needed. "
-        "For a person's profile call get_user_profile and reply with its JSON as is."
+        "You are a helpful assistant. Use provider tools whenever needed."
     )
 
     # Cookie sesi anonim
     COOKIE_NAME: str = "chat_sid"
-    COOKIE_MAX_AGE_DAYS: int = 3
+    OWNER_COOKIE_NAME: str = "chat_owner"
+    COOKIE_MAX_AGE_DAYS: int = 1
     COOKIE_SECURE: bool = False  # True di production (https)
     COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"  # "none" bila beda domain
 
@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     DAILY_GLOBAL_LIMIT: int = 2000
     RATE_LIMIT_MESSAGES: str = "10/minute"
     RATE_LIMIT_NEW_SESSION: str = "10/hour"
-    SESSION_TTL_DAYS: int = 3
+    SESSION_TTL_DAYS: int = 1
 
     # Opsional
     TURNSTILE_SECRET: str = ""  # kosong = captcha dimatikan

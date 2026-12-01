@@ -14,6 +14,7 @@ class ChatSessionRecord(Base):
     __tablename__ = "chat_sessions"
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
+    owner_id: Mapped[UUID | None] = mapped_column(Uuid, index=True, nullable=True)
     title: Mapped[str] = mapped_column(String(120), default="New chat")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
