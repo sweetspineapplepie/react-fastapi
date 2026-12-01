@@ -14,7 +14,10 @@ function App() {
       <div className="min-h-screen bg-background">
         <nav className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
           <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <Link className="flex shrink-0 items-center gap-2.5 font-semibold text-foreground no-underline" to="/">
+            <Link
+              className="flex shrink-0 items-center gap-2.5 font-semibold text-foreground no-underline"
+              to="/"
+            >
               <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
                 <Sparkles className="size-4" />
               </span>
@@ -22,7 +25,12 @@ function App() {
             </Link>
             <div className="flex items-center gap-1 overflow-x-auto text-sm">
               {[
-                { to: "/", label: "Story generator", icon: BookOpen, end: true },
+                {
+                  to: "/",
+                  label: "Story generator",
+                  icon: BookOpen,
+                  end: true,
+                },
                 { to: "/chat", label: "Chatbot", icon: Bot },
                 { to: "/documents", label: "Documents", icon: Files },
               ].map(({ to, label, icon: Icon, end }) => (
@@ -43,7 +51,10 @@ function App() {
         </nav>
         <Suspense
           fallback={
-            <main className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6" aria-busy="true">
+            <main
+              className="mx-auto w-full max-w-3xl px-4 py-16 sm:px-6"
+              aria-busy="true"
+            >
               <p className="text-sm text-muted-foreground">Loading page...</p>
             </main>
           }
@@ -58,7 +69,12 @@ function App() {
               element={
                 <main className="mx-auto max-w-xl p-6 text-left">
                   <h1>Page not found</h1>
-                  <Link to="/" className="text-primary underline-offset-4 hover:underline">Back to story generator</Link>
+                  <Link
+                    to="/"
+                    className="text-primary underline-offset-4 hover:underline"
+                  >
+                    Back to story generator
+                  </Link>
                 </main>
               }
             />
