@@ -1,21 +1,127 @@
-# fly.toml app configuration file generated for react-fastapi on 2026-12-01T16:22:47Z
-#
-# See https://docs.fly.io/reference/configuration for information about how to use this file.
-#
-
-app = 'react-fastapi'
-primary_region = 'iad'
-
-[build]
-[http_service]
-  internal_port = 8000
-  force_https = true
-  auto_stop_machines = 'stop'
-  auto_start_machines = true
-  min_machines_running = 0
-  processes = ['app']
-
-[[vm]]
-  memory = '1gb'
-  cpu_kind = 'shared'
-  cpus = 1
+diff --git a/Dockerfile b/Dockerfile
+index 574f51d..e3a5efb 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,4 +1,4 @@
+-# Dockerfile untuk folder backend/ (taruh di backend/Dockerfile, ganti yang dibuat fly launch)
++# Dockerfile di ROOT repo (sejajar dengan backend/ dan frontend/).
+ FROM python:3.13-slim
+ 
+ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+@@ -14,19 +14,19 @@ ENV PYTHONUNBUFFERED=1 \
+ 
+ WORKDIR /app
+ 
+-# Install dependency saja (bukan "pip install ." karena proyek ini bukan paket)
+-COPY pyproject.toml uv.lock ./
++# Install dependency saja (proyek ini bukan paket, jadi bukan "pip install .")
++COPY backend/pyproject.toml backend/uv.lock ./
+ RUN uv sync --frozen --no-dev --no-install-project
+ 
+-# Unduh model embedding saat build
++# Unduh model embedding saat build supaya tidak diunduh ulang tiap mesin bangun
+ RUN python -c "from fastembed import TextEmbedding; TextEmbedding('sentence-transformers/all-MiniLM-L6-v2')"
+ 
+ # Kode backend (main.py, src/, dst.)
+-COPY . .
++COPY backend/ .
+ 
+ RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+ USER appuser
+ 
+ EXPOSE 8080
+ 
+-CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080} --proxy-headers --forwarded-allow-ips '*'"]
+\ No newline at end of file
++CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080} --proxy-headers --forwarded-allow-ips '*'"]
+diff --git a/backend/main.py b/backend/main.py
+index 0e37dab..2b81223 100644
+--- a/backend/main.py
++++ b/backend/main.py
+@@ -71,10 +71,6 @@ app = FastAPI(
+     lifespan=lifespan,
+ )
+ 
+-origins = [
+-    "http://localhost: 5173",
+-]
+-
+ app.add_middleware(
+     CORSMiddleware,
+     allow_origins=settings.ALLOWED_ORIGINS,
+diff --git a/backend/src/db/database.py b/backend/src/db/database.py
+index 4dd57fc..f4372a2 100644
+--- a/backend/src/db/database.py
++++ b/backend/src/db/database.py
+@@ -3,7 +3,13 @@ from sqlalchemy.ext.declarative import declarative_base
+ from sqlalchemy.orm import sessionmaker
+ from src.core.config import settings
+ 
+-engine = create_engine(settings.DATABASE_URL)
++engine = create_engine(
++    settings.DATABASE_URL,
++    pool_size=3,
++    max_overflow=2,
++    pool_pre_ping=True,
++    pool_recycle=300,
++)
+ 
+ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+ 
+diff --git a/backend/src/routers/story.py b/backend/src/routers/story.py
+index 9a0f1db..2f91693 100644
+--- a/backend/src/routers/story.py
++++ b/backend/src/routers/story.py
+@@ -4,6 +4,7 @@ from uuid import UUID, uuid4
+ 
+ from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, HTTPException, Response
+ from sqlalchemy.orm import Session
++from src.core.config import settings
+ from src.core.story_generator import StoryGenerator
+ from src.db.database import SessionLocal, get_db
+ from src.models.job import StoryJob
+@@ -38,7 +39,13 @@ def create_story(
+     session_id: SessionId,
+     db: DbSession,
+ ):
+-    response.set_cookie(key="session_id", value=str(session_id), httponly=True)
++    response.set_cookie(
++        key="session_id",
++        value=str(session_id),
++        httponly=True,
++        secure=settings.COOKIE_SECURE,
++        samesite=settings.COOKIE_SAMESITE,
++    )
+ 
+     job_id = uuid4()
+     job = StoryJob(
+diff --git a/fly.toml b/fly.toml
+new file mode 100644
+index 0000000..61cfe10
+--- /dev/null
++++ b/fly.toml
+@@ -0,0 +1,24 @@
++app = "react-fastapi"
++primary_region = "sin"
++
++[build]
++  dockerfile = "Dockerfile"
++
++[http_service]
++  internal_port = 8080
++  force_https = true
++  auto_stop_machines = "stop"
++  auto_start_machines = true
++  min_machines_running = 0
++
++  [[http_service.checks]]
++    grace_period = "90s"
++    interval = "30s"
++    method = "GET"
++    timeout = "10s"
++    path = "/docs"
++
++[[vm]]
++  memory = "1gb"
++  cpu_kind = "shared"
++  cpus = 1
