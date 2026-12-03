@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://react-fastapi-775c5.containers.snapdeploy.app/api/:path*"
+      "destination": "https://141-11-78-95.sslip.io/api/:path*"
     },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
