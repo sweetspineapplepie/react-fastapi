@@ -71,10 +71,6 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-origins = [
-    "http://localhost: 5173",
-]
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,

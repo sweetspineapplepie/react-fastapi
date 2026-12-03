@@ -4,6 +4,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
+from src.core.config import settings
 from src.core.story_generator import StoryGenerator
 from src.db.database import SessionLocal, get_db
 from src.models.job import StoryJob
@@ -38,7 +39,13 @@ def create_story(
     session_id: SessionId,
     db: DbSession,
 ):
-    response.set_cookie(key="session_id", value=str(session_id), httponly=True)
+    response.set_cookie(
+        key="session_id",
+        value=str(session_id),
+        httponly=True,
+        secure=settings.COOKIE_SECURE,
+        samesite=settings.COOKIE_SAMESITE,
+    )
 
     job_id = uuid4()
     job = StoryJob(

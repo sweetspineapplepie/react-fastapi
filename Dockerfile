@@ -1,4 +1,5 @@
-# Dockerfile untuk folder backend/ (taruh di backend/Dockerfile, ganti yang dibuat fly launch)
+# Dockerfile di ROOT repo (sejajar dengan backend/ dan frontend/).
+# Build context = root repo, jadi semua path memakai awalan backend/.
 FROM python:3.13-slim
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
@@ -14,15 +15,15 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-# Install dependency saja (bukan "pip install ." karena proyek ini bukan paket)
-COPY pyproject.toml uv.lock ./
+# Install dependency saja (proyek ini bukan paket, jadi bukan "pip install .")
+COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-# Unduh model embedding saat build
+# Unduh model embedding saat build supaya tidak diunduh ulang tiap container bangun
 RUN python -c "from fastembed import TextEmbedding; TextEmbedding('sentence-transformers/all-MiniLM-L6-v2')"
 
 # Kode backend (main.py, src/, dst.)
-COPY . .
+COPY backend/ .
 
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
 USER appuser
