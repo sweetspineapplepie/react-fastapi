@@ -99,7 +99,7 @@ export default function StoryGame({ story, onNewStory }: StoryGameProps) {
               <h2 className="m-0 text-lg font-semibold text-foreground">Choose what happens next</h2>
               <p className="mt-1 text-sm text-muted-foreground">Each choice takes the story down a different path.</p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {options.map((option, index) => (
                 <button
                   key={`${option.node_id ?? "choice"}-${index}`}
