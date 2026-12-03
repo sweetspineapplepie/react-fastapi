@@ -1,6 +1,6 @@
-from contextlib import asynccontextmanager
 import asyncio
 import logging
+from contextlib import asynccontextmanager
 
 import src.models.document  # noqa: F401  (daftarkan model sebelum create_all)
 from fastapi import FastAPI
@@ -23,6 +23,7 @@ logger = logging.getLogger(__name__)
 async def _expire_old_chat_sessions() -> None:
     while True:
         try:
+
             def cleanup() -> int:
                 with SessionLocal() as db:
                     return chat.cleanup_expired_data(db)
@@ -61,6 +62,7 @@ async def lifespan(app: FastAPI):
     except asyncio.CancelledError:
         pass
     agent_service.stop()
+
 
 app = FastAPI(
     title="Game story",
