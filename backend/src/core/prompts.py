@@ -7,8 +7,8 @@ Requirements:
 - Every option must include text and nextNode.
 - nextNode must be a complete node following the same recursive structure; never
   put an option object or a plain label in place of a node.
-- Non-ending nodes have 4 options. Ending nodes have options: [].
-- Build 3 or 4 levels including rootNode, with both winning and losing endings.
+- Non-ending nodes have 3 options. Ending nodes have options: [].
+- Build 5 levels including rootNode, with both winning and losing endings.
 - At least one ending must have isWinningEnding=true. Other endings should have
   isWinningEnding=false.
 - Do not use comments, markdown fences, or text outside the JSON object.
