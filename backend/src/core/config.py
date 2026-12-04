@@ -21,8 +21,8 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str
     TAVILY_API_KEY: str
     BOT_MODEL: str = "openai/gpt-oss-120b"
-    BOT_TEMPERATURE: float = 0.7
-    BOT_MAX_TOKENS: int = 1024
+    BOT_TEMPERATURE: float = 0.3
+    BOT_MAX_TOKENS: int = 4096
     BOT_RECURSION_LIMIT: int = 10
     BOT_SYSTEM_PROMPT: str = (
         "You are a helpful assistant. Use provider tools whenever needed."
