@@ -17,6 +17,7 @@ class StoryGenerator:
             api_key=settings.GROQ_API_KEY,
             model=settings.BOT_MODEL,
             temperature=settings.BOT_TEMPERATURE,
+            max_tokens=settings.BOT_MAX_TOKENS,
         )
 
     @classmethod
@@ -32,7 +33,7 @@ class StoryGenerator:
             ]
         ).partial(format_instructions=story_parser.get_format_instructions())
         story_chain = (prompt | llm | story_parser).with_retry(
-            stop_after_attempt=2,
+            stop_after_attempt=3,
             wait_exponential_jitter=False,
         )
         story_structure = story_chain.invoke({})

@@ -14,6 +14,18 @@ class StoryNodeLLM(BaseModel):
         description="2-3 choices for a non-ending node, or an empty list for an ending",
     )
 
+    @model_validator(mode="before")
+    @classmethod
+    def fill_missing_flags(cls, data):
+        # LLMs often omit the flags on leaf nodes: a node with no options is an ending.
+        if isinstance(data, dict):
+            data = dict(data)
+            if not data.get("options"):
+                data.setdefault("isEnding", True)
+                data["options"] = []
+            data.setdefault("isWinningEnding", False)
+        return data
+
     @model_validator(mode="after")
     def validate_options(self) -> StoryNodeLLM:
         if self.isEnding and self.options:
