@@ -11,7 +11,7 @@ Requirements:
 - Build exactly 4 levels including rootNode. Every node at level 4 is an ending,
   and every ending node must still include isEnding=true, isWinningEnding and
   options=[] (never leave these fields out).
-- Keep every node's content to 1-2 short sentences.
+- Keep every node's content to 3-4 short sentences.
 - At least one ending must have isWinningEnding=true. Other endings should have
   isWinningEnding=false.
 - Do not use comments, markdown fences, or text outside the JSON object.
